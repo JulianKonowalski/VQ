@@ -10,11 +10,13 @@ namespace vq::graphics::geometry {
 
 /*----------------------------------------------------------------------------*/
 
-class Geometry : public core::resource::IResource {
+class Geometry final : public core::resource::IResource {
   public:
     enum class Attribute : uint8_t {
         POSITION = 0,
         NORMAL,
+        TANGENT,
+        BITANGENT,
         TEXTURE_COORDINATE,
         ATTRIBUTE_COUNT
     };

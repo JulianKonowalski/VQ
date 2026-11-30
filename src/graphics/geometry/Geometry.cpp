@@ -120,11 +120,21 @@ bool Geometry::do_load() noexcept {
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
 
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::TANGENT)]);
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::BITANGENT)]);
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
     glBindBuffer(
         GL_ARRAY_BUFFER,
         m_attributes[static_cast<uint8_t>(Attribute::TEXTURE_COORDINATE)]);
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, nullptr);
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, nullptr);
 
     glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
     glBindVertexArray(GL_NONE);
