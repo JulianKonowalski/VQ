@@ -94,19 +94,6 @@ void Shader::unbind() {
 
 /*----------------------------------------------------------------------------*/
 
-// unsigned int Shader::get_uniform_location(const std::string& uniform_id) {
-//     return glGetUniformLocation(m_shader_id, uniform_id.c_str());
-// }
-
-/*----------------------------------------------------------------------------*/
-
-// void Shader::set_uniform_mat4(const unsigned int uniform_location,
-//                               const glm::mat4& data) {
-//     glUniformMatrix4fv(uniform_location, 1, GL_FALSE, &data[0][0]);
-// }
-
-/*----------------------------------------------------------------------------*/
-
 bool Shader::do_load() noexcept {
     std::vector<unsigned int> gl_shader_ids(m_source_files.size(), 0);
 
@@ -255,10 +242,12 @@ void cleanup_gl_shaders(unsigned int& gl_program_id,
 /*----------------------------------------------------------------------------*/
 
 template Uniform<glm::mat4> Shader::get_uniform<glm::mat4>(const std::string&);
+template Uniform<glm::vec3> Shader::get_uniform<glm::vec3>(const std::string&);
 
 /*----------------------------------------------------------------------------*/
 
 template void Shader::update_uniform<glm::mat4>(Uniform<glm::mat4>&);
+template void Shader::update_uniform<glm::vec3>(Uniform<glm::vec3>&);
 
 /*----------------------------------------------------------------------------*/
 

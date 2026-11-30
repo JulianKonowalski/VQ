@@ -21,9 +21,9 @@ Renderer::Renderer() {
     resource_manager.load_resource<shader::Shader>(
         "pbr_master_shader",
         std::vector<shader::Shader::ShaderSourceFile>({
-            {s_base_resource_path + "shaders/passthrough.vert.glsl",
+            {s_base_resource_path + "shaders/pbr.vert.glsl",
              shader::Shader::ShaderSourceType::VERTEX},
-            {s_base_resource_path + "shaders/passthrough.frag.glsl",
+            {s_base_resource_path + "shaders/pbr.frag.glsl",
              shader::Shader::ShaderSourceType::FRAGMENT},
         }));
 }
@@ -36,16 +36,17 @@ Renderer::Renderer() {
  * TODO: implement render commands, some kind of culling, sorting by depth,
  * shader etc
  */
-void Renderer::render(scene_graph::Scene& scene) {
-    auto* root_node = scene.get_root_node();
+void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
     static auto shader_handle =
         core::resource::ResourceManager::get_instance()
             .get_resource<shader::Shader>("pbr_master_shader");
+
+    static auto camera_position_uniform =
+        shader_handle.get().get_uniform<glm::vec3>("u_camera_position");
     static auto model_matrix_uniform =
         shader_handle.get().get_uniform<glm::mat4>("u_model_matrix");
-
-    glClearColor(0.0, 0.0, 0.0, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);
+    static auto camera_matrix_uniform =
+        shader_handle.get().get_uniform<glm::mat4>("u_camera_matrix");
 
     auto traverse = [&](const auto self, scene_graph::INode* p_node,
                         glm::mat4 transform) -> void {
@@ -65,8 +66,13 @@ void Renderer::render(scene_graph::Scene& scene) {
         }
     };
 
+    glClearColor(0.0, 0.0, 0.0, 1.0);
+    glClear(GL_COLOR_BUFFER_BIT);
     shader_handle.get().bind();
-    traverse(traverse, root_node, glm::mat4(1.0));
+    camera_position_uniform.set_value(
+        camera.get_translate_transform().get_translation());
+    camera_matrix_uniform.set_value(camera.get_camera_matrix());
+    traverse(traverse, scene.get_root_node(), glm::mat4(1.0));
     shader_handle.get().unbind();
 }
 

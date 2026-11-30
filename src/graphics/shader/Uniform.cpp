@@ -3,6 +3,7 @@
 #include "vq/graphics/shader/Shader.hpp"
 
 #include <glad/glad.h>
+#include <glm/gtc/type_ptr.hpp>
 #include <glm/mat4x4.hpp>
 
 namespace vq::graphics::shader {
@@ -66,12 +67,18 @@ void Uniform<ValueType>::handle(
 
 template <>
 void Uniform<glm::mat4>::set_value(const glm::mat4& value) {
-    glUniformMatrix4fv(m_uniform_location, 1, GL_FALSE, &value[0][0]);
+    glUniformMatrix4fv(m_uniform_location, 1, GL_FALSE, glm::value_ptr(value));
+}
+
+template <>
+void Uniform<glm::vec3>::set_value(const glm::vec3& value) {
+    glUniform3fv(m_uniform_location, 1, glm::value_ptr(value));
 }
 
 /*----------------------------------------------------------------------------*/
 
 template class vq::graphics::shader::Uniform<glm::mat4>;
+template class vq::graphics::shader::Uniform<glm::vec3>;
 
 /*----------------------------------------------------------------------------*/
 

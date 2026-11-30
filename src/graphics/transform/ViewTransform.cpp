@@ -52,6 +52,7 @@ void ViewTransform::set_rotate_transform(RotateTransform& rotate_transform) {
     m_rotate_transform->detach_event_handler(*this);
     m_rotate_transform = &rotate_transform;
     m_rotate_transform->attach_event_handler(*this);
+    this->set_dirty();
 }
 
 /*----------------------------------------------------------------------------*/
@@ -61,6 +62,7 @@ void ViewTransform::set_translate_transform(
     m_translate_transform->detach_event_handler(*this);
     m_translate_transform = &translate_transform;
     m_translate_transform->attach_event_handler(*this);
+    this->set_dirty();
 }
 
 /*----------------------------------------------------------------------------*/

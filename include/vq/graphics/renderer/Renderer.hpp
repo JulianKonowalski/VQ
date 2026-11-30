@@ -1,5 +1,6 @@
 #pragma once
 
+#include "vq/graphics/camera/ICamera.hpp"
 #include "vq/graphics/scene_graph/Scene.hpp"
 
 namespace vq::graphics::renderer {
@@ -15,7 +16,7 @@ class Renderer final {
     Renderer();
     ~Renderer() = default;
 
-    void render(scene_graph::Scene& scene);
+    void render(scene_graph::Scene& scene, camera::ICamera& camera);
 };
 
 /*----------------------------------------------------------------------------*/
