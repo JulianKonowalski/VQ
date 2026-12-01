@@ -18,7 +18,8 @@ static bool s_shader_initialized = false;
 
 /*----------------------------------------------------------------------------*/
 
-Renderer::Renderer() {
+Renderer::Renderer(const int viewport_width, const int viewport_height)
+    : m_viewport_width(viewport_width), m_viewport_height(viewport_height) {
     auto& resource_manager = core::resource::ResourceManager::get_instance();
     resource_manager.load_resource<shader::Shader>(
         "pbr_master_shader",
@@ -84,6 +85,7 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
         }
     };
 
+    glViewport(0, 0, m_viewport_width, m_viewport_height);
     glClearColor(0.0, 0.0, 0.0, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);
     shader_handle.get().bind();
