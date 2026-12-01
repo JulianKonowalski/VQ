@@ -4,8 +4,12 @@ namespace vq::graphics::camera {
 
 /*----------------------------------------------------------------------------*/
 
-PerspectiveCamera::PerspectiveCamera()
-    : m_projection_transform(40.0f, 100.0f, 0.1f, 600.0f / 800.0f) {}
+PerspectiveCamera::PerspectiveCamera(const float field_of_view,
+                                     const float far_clip_distance,
+                                     const float near_clip_distance,
+                                     const float viewport_aspect_ratio)
+    : m_projection_transform(field_of_view, far_clip_distance,
+                             near_clip_distance, viewport_aspect_ratio) {}
 
 /*----------------------------------------------------------------------------*/
 

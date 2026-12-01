@@ -9,7 +9,9 @@ namespace vq::graphics::camera {
 
 class PerspectiveCamera final : public ICamera {
   public:
-    PerspectiveCamera();
+    PerspectiveCamera(const float field_of_view, const float far_clip_distance,
+                      const float near_clip_distance,
+                      const float viewport_aspect_ratio);
     ~PerspectiveCamera() = default;
 
     PerspectiveCamera(PerspectiveCamera&& other);
