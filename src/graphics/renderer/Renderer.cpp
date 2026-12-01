@@ -14,6 +14,8 @@ namespace vq::graphics::renderer {
 /** TODO: maybe move this to a globally accessible location */
 static const std::string s_base_resource_path = VQ_RESOURCE_PATH;
 
+static bool s_shader_initialized = false;
+
 /*----------------------------------------------------------------------------*/
 
 Renderer::Renderer() {
@@ -41,6 +43,21 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
         core::resource::ResourceManager::get_instance()
             .get_resource<shader::Shader>("pbr_master_shader");
 
+    if (!s_shader_initialized) {
+        shader_handle.get().bind();
+        int current_gl_program_id;
+        glGetIntegerv(GL_CURRENT_PROGRAM, &current_gl_program_id);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_albedo_map"),
+                    0);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_normal_map"),
+                    1);
+        glUniform1i(
+            glGetUniformLocation(current_gl_program_id, "u_metallic_map"), 2);
+        glUniform1i(
+            glGetUniformLocation(current_gl_program_id, "u_roughness_map"), 3);
+        shader_handle.get().unbind();
+    }
+
     static auto camera_position_uniform =
         shader_handle.get().get_uniform<glm::vec3>("u_camera_position");
     static auto model_matrix_uniform =
@@ -51,12 +68,13 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
     auto traverse = [&](const auto self, scene_graph::INode* p_node,
                         glm::mat4 transform) -> void {
         if (auto* p_casted = dynamic_cast<scene_graph::GeometryNode*>(p_node)) {
+            const auto& material = p_casted->get_material();
             const auto& geometry = p_casted->get_geometry();
             geometry.bind();
+            material.bind();
             model_matrix_uniform.set_value(transform);
             glDrawElements(GL_TRIANGLES, geometry.get_indices_size(),
                            GL_UNSIGNED_INT, nullptr);
-            geometry.unbind();
         } else if (auto* p_casted =
                        dynamic_cast<scene_graph::ITransformNode*>(p_node)) {
             transform *= p_casted->get_transform_matrix();
