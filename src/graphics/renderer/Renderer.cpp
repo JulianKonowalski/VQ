@@ -2,7 +2,7 @@
 
 #include "vq/core/resource/ResourceManager.hpp"
 #include "vq/graphics/scene_graph/GeometryNode.hpp"
-#include "vq/graphics/scene_graph/ITransformNode.hpp"
+#include "vq/graphics/scene_graph/WorldTransformNode.hpp"
 #include "vq/graphics/shader/Shader.hpp"
 
 #include <glad/glad.h>
@@ -77,7 +77,7 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
             glDrawElements(GL_TRIANGLES, geometry.get_indices_size(),
                            GL_UNSIGNED_INT, nullptr);
         } else if (auto* p_casted =
-                       dynamic_cast<scene_graph::ITransformNode*>(p_node)) {
+                       dynamic_cast<scene_graph::WorldTransformNode*>(p_node)) {
             transform *= p_casted->get_transform_matrix();
         }
         for (auto* p_child : p_node->get_children()) {

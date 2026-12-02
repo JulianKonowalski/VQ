@@ -12,7 +12,6 @@ class INode {
     INode(const std::string& name);
     virtual ~INode();
 
-    /** TODO: implement this */
     INode(INode&&)                 = delete;
     INode(const INode&)            = delete;
     INode& operator=(INode&&)      = delete;
