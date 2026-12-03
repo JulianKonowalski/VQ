@@ -17,7 +17,8 @@ uniform mat4 u_camera_matrix;
 /*----------------------------------------------------------------------------*/
 
 out vec3 i_camera_position;
-out vec3 i_fragment_position;
+out vec4 i_fragment_position_screen;
+out vec3 i_fragment_position_tangent;
 out vec2 i_texture_coordinates;
 
 /*----------------------------------------------------------------------------*/
@@ -30,10 +31,11 @@ void main() {
         normalize(vec3(u_model_matrix * vec4(l_normal, 0.0)))
     ));
 
-    i_camera_position     = TBN * u_camera_position;
-    i_fragment_position   = TBN * world_position.xyz;
-    i_texture_coordinates = l_texture_coordinates;
-    gl_Position           = u_camera_matrix * world_position;
+    gl_Position                 = u_camera_matrix * world_position;
+    i_camera_position           = TBN * u_camera_position;
+    i_fragment_position_screen  = gl_Position;
+    i_fragment_position_tangent = TBN * world_position.xyz;
+    i_texture_coordinates       = l_texture_coordinates;
 }
 
 /*----------------------------------------------------------------------------*/

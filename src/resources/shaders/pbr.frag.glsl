@@ -16,6 +16,7 @@ uniform sampler2D u_ambient_occlusion_map;
 
 in vec3 i_camera_position;   // in tangent space
 in vec3 i_fragment_position; // in tangent space
+in vec4 i_fragment_position_screen;
 in vec2 i_texture_coordinates;
 
 /*----------------------------------------------------------------------------*/
@@ -80,7 +81,9 @@ void main() {
         geometry_smith(roughness, normal_dot_light) /
         (4.0 * normal_dot_light * normal_dot_view);
 
-    gl_FragColor = vec4(color * normal_dot_light * point_light * ambient_occlusion, 1.0);
+    gl_FragColor = texture(u_albedo_map, i_fragment_position_screen.xy
+                           / i_fragment_position_screen.w);
+    // gl_FragColor = vec4(color * normal_dot_light * point_light * ambient_occlusion, 1.0);
 }
 
 /*----------------------------------------------------------------------------*/
