@@ -15,8 +15,8 @@ uniform sampler2D u_ambient_occlusion_map;
 /*----------------------------------------------------------------------------*/
 
 in vec3 i_camera_position;   // in tangent space
-in vec3 i_fragment_position; // in tangent space
 in vec4 i_fragment_position_screen;
+in vec3 i_fragment_position_tangent; // in tangent space
 in vec2 i_texture_coordinates;
 
 /*----------------------------------------------------------------------------*/
@@ -52,7 +52,7 @@ void main() {
     const vec3 point_light = vec3(8.0);
     const vec3 light_position = vec3(4.0, 4.0, 4.0);
 
-    vec3 view_vector = normalize(i_camera_position - i_fragment_position);
+    vec3 view_vector = normalize(i_camera_position - i_fragment_position_tangent);
 
     /** TEXTURES */
     vec3 albedo             = texture(u_albedo_map, i_texture_coordinates).xyz;
@@ -63,7 +63,7 @@ void main() {
 
     /** VECTORS */
     normal              = normalize(normal);
-    vec3 light_vector   = normalize(light_position - i_fragment_position);
+    vec3 light_vector   = normalize(light_position - i_fragment_position_tangent);
     vec3 halfway_vector = normalize(light_vector + view_vector);
 
     /** DOT PRODUCTS */
@@ -80,7 +80,7 @@ void main() {
         geometry_smith(roughness, normal_dot_view) *
         geometry_smith(roughness, normal_dot_light) /
         (4.0 * normal_dot_light * normal_dot_view);
-
+        
     gl_FragColor = texture(u_albedo_map, i_fragment_position_screen.xy
                            / i_fragment_position_screen.w);
     // gl_FragColor = vec4(color * normal_dot_light * point_light * ambient_occlusion, 1.0);
