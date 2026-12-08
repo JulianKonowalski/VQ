@@ -4,6 +4,7 @@
 #include "vq/graphics/scene_graph/GeometryNode.hpp"
 #include "vq/graphics/scene_graph/WorldTransformNode.hpp"
 #include "vq/graphics/shader/Shader.hpp"
+#include "vq/graphics/texture/Texture2D.hpp"
 
 #include <glad/glad.h>
 
@@ -44,18 +45,20 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
         core::resource::ResourceManager::get_instance()
             .get_resource<shader::Shader>("pbr_master_shader");
 
+    static auto noise_texture_handle =
+        core::resource::ResourceManager::get_instance()
+            .get_resource<texture::Texture2D>("blue_noise_map");
+
     if (!s_shader_initialized) {
         shader_handle.get().bind();
         int current_gl_program_id;
         glGetIntegerv(GL_CURRENT_PROGRAM, &current_gl_program_id);
-        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_albedo_map"),
-                    0);
-        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_normal_map"),
-                    1);
-        glUniform1i(
-            glGetUniformLocation(current_gl_program_id, "u_metallic_map"), 2);
-        glUniform1i(
-            glGetUniformLocation(current_gl_program_id, "u_roughness_map"), 3);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_albedo_map"),0);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_normal_map"),1);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_metallic_map"), 2);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_roughness_map"), 3);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_ambient_occlusion_map"), 4);
+        glUniform1i(glGetUniformLocation(current_gl_program_id, "u_noise_map"), 5);
         shader_handle.get().unbind();
     }
 
@@ -89,6 +92,17 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
     glClearColor(0.0, 0.0, 0.0, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);
     shader_handle.get().bind();
+
+    glActiveTexture(GL_TEXTURE5);
+    noise_texture_handle.get().bind();
+
+    int prog_id = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &prog_id);
+    glUniform2f(glGetUniformLocation(prog_id, "u_viewport_size"),
+                static_cast<float>(m_viewport_width),
+                static_cast<float>(m_viewport_height));
+    glUniform1i(glGetUniformLocation(prog_id, "u_frame_index"), m_frame_index++);
+
     camera_position_uniform.set_value(
         camera.get_translate_transform().get_translation());
     camera_matrix_uniform.set_value(camera.get_camera_matrix());

@@ -27,6 +27,7 @@ class Renderer final {
   private:
     int m_viewport_width;
     int m_viewport_height;
+    int m_frame_index = 0;
 };
 
 /*----------------------------------------------------------------------------*/
