@@ -1,7 +1,5 @@
 #pragma once
 
-#include "vq/core/resource/IResource.hpp"
-
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -10,7 +8,7 @@ namespace vq::graphics::geometry {
 
 /*----------------------------------------------------------------------------*/
 
-class Geometry final : public core::resource::IResource {
+class Geometry {
   public:
     enum class Attribute : uint8_t {
         POSITION = 0,
@@ -21,9 +19,8 @@ class Geometry final : public core::resource::IResource {
         ATTRIBUTE_COUNT
     };
 
-    explicit Geometry(const std::string& id,
-                      const std::string& source_file_path = "");
-    ~Geometry() override = default;
+    Geometry();
+    ~Geometry();
 
     Geometry(Geometry&& other);
     Geometry& operator=(Geometry&& other);
@@ -35,8 +32,10 @@ class Geometry final : public core::resource::IResource {
 
     template <Attribute AttributeType>
     inline size_t get_attribute_size() const;
+
     template <Attribute AttributeType>
     inline void get_attribute(std::vector<float>& data) const;
+
     template <Attribute AttributeType>
     inline void set_attribute(const std::vector<float>& data);
 
@@ -44,18 +43,13 @@ class Geometry final : public core::resource::IResource {
     void get_indices(std::vector<unsigned int>& data) const;
     void set_indices(const std::vector<unsigned int>& data);
 
-  protected:
-    bool do_load() noexcept override;
-    bool do_reload() noexcept override;
-    void do_unload() noexcept override;
-
   private:
     void download_attribute_data(std::vector<float>& data,
                                  Attribute attribute) const;
+
     void upload_attribute_data(const std::vector<float>& data,
                                Attribute attribute);
 
-    std::string m_source_file;
     std::array<size_t, static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT)>
         m_attribute_sizes;
     size_t m_indices_size;

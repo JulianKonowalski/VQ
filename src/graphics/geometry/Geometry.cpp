@@ -2,26 +2,83 @@
 
 #include <glad/glad.h>
 #include <iostream>
+#include <stdexcept>
 
 namespace vq::graphics::geometry {
 
 /*----------------------------------------------------------------------------*/
 
-Geometry::Geometry(const std::string& id, const std::string& source_file_path)
-    : core::resource::IResource(id), m_source_file(source_file_path),
-      m_attribute_sizes({0}), m_indices_size(0), m_attributes({0}),
-      m_vertex_array(0), m_index_array(0) {}
+Geometry::Geometry()
+    : m_attribute_sizes({0}), m_indices_size(0), m_attributes({0}),
+      m_vertex_array(0), m_index_array(0) {
+    glCreateVertexArrays(1, &m_vertex_array);
+    if (!m_vertex_array)
+        throw std::runtime_error("Failed to create a Vertex Array");
 
-/*----------------------------------------------------------------------------*/
+    glBindVertexArray(m_vertex_array);
+    glCreateBuffers(1, &m_index_array);
+    if (!m_index_array) {
+        glDeleteVertexArrays(1, &m_vertex_array);
+        throw std::runtime_error("Failed to create an Index Buffer");
+    }
 
-Geometry::Geometry(Geometry&& other) : core::resource::IResource("") {
-    *this = std::move(other);
+    glCreateBuffers(m_attributes.size(), m_attributes.data());
+    for (auto attribute : m_attributes) {
+        if (!attribute) {
+            glDeleteVertexArrays(1, &m_vertex_array);
+            glDeleteBuffers(1, &m_index_array);
+            throw std::runtime_error(
+                "Failed to create one of the Vertex Buffers");
+        }
+    }
+
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::POSITION)]);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::NORMAL)]);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::TANGENT)]);
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
+    glBindBuffer(GL_ARRAY_BUFFER,
+                 m_attributes[static_cast<uint8_t>(Attribute::BITANGENT)]);
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
+
+    glBindBuffer(
+        GL_ARRAY_BUFFER,
+        m_attributes[static_cast<uint8_t>(Attribute::TEXTURE_COORDINATE)]);
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, nullptr);
+
+    glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
+    glBindVertexArray(GL_NONE);
 }
 
 /*----------------------------------------------------------------------------*/
 
+Geometry::~Geometry() {
+    this->unbind();
+
+    glDeleteVertexArrays(1, &m_vertex_array);
+    glDeleteBuffers(1, &m_index_array);
+    glDeleteBuffers(m_attributes.size(), m_attributes.data());
+}
+
+/*----------------------------------------------------------------------------*/
+
+Geometry::Geometry(Geometry&& other) { *this = std::move(other); }
+
+/*----------------------------------------------------------------------------*/
+
 Geometry& Geometry::operator=(Geometry&& other) {
-    m_source_file = std::move(other.m_source_file);
     for (int i = 0; i < m_attributes.size(); ++i) {
         m_attributes[i]       = other.m_attributes[i];
         other.m_attributes[i] = 0;
@@ -30,7 +87,6 @@ Geometry& Geometry::operator=(Geometry&& other) {
     m_index_array        = other.m_index_array;
     other.m_vertex_array = 0;
     other.m_index_array  = 0;
-    core::resource::IResource::operator=(std::move(other));
     return *this;
 }
 
@@ -82,98 +138,6 @@ void Geometry::set_indices(const std::vector<unsigned int>& data) {
                  data.data(), GL_STATIC_DRAW);
     this->unbind();
     m_indices_size = data.size();
-}
-
-/*----------------------------------------------------------------------------*/
-
-bool Geometry::do_load() noexcept {
-    glCreateVertexArrays(1, &m_vertex_array);
-    if (!m_vertex_array) {
-        std::cout << "Failed to create a Vertex Array\n";
-        return false;
-    }
-
-    glBindVertexArray(m_vertex_array);
-    glCreateBuffers(1, &m_index_array);
-    if (!m_index_array) {
-        std::cout << "Failed to create an Index Buffer\n";
-        this->do_unload();
-        return false;
-    }
-
-    glCreateBuffers(m_attributes.size(), m_attributes.data());
-    for (auto attribute : m_attributes) {
-        if (!attribute) {
-            std::cout << "Failed to create one of the Vertex Buffers\n";
-            this->do_unload();
-            return false;
-        }
-    }
-
-    glBindBuffer(GL_ARRAY_BUFFER,
-                 m_attributes[static_cast<uint8_t>(Attribute::POSITION)]);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
-
-    glBindBuffer(GL_ARRAY_BUFFER,
-                 m_attributes[static_cast<uint8_t>(Attribute::NORMAL)]);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
-
-    glBindBuffer(GL_ARRAY_BUFFER,
-                 m_attributes[static_cast<uint8_t>(Attribute::TANGENT)]);
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
-
-    glBindBuffer(GL_ARRAY_BUFFER,
-                 m_attributes[static_cast<uint8_t>(Attribute::BITANGENT)]);
-    glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, nullptr);
-
-    glBindBuffer(
-        GL_ARRAY_BUFFER,
-        m_attributes[static_cast<uint8_t>(Attribute::TEXTURE_COORDINATE)]);
-    glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, nullptr);
-
-    glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
-    glBindVertexArray(GL_NONE);
-
-    if (m_source_file.empty()) {
-        return true;
-    }
-
-    // load source file data
-
-    return true;
-}
-
-/*----------------------------------------------------------------------------*/
-
-bool Geometry::do_reload() noexcept {
-    if (m_source_file.empty()) {
-        return true;
-    }
-
-    // load source file data
-
-    return false;
-}
-
-/*----------------------------------------------------------------------------*/
-
-void Geometry::do_unload() noexcept {
-    this->unbind();
-
-    glDeleteVertexArrays(1, &m_vertex_array);
-    glDeleteBuffers(1, &m_index_array);
-    glDeleteBuffers(m_attributes.size(), m_attributes.data());
-
-    m_vertex_array = 0;
-    m_index_array  = 0;
-    for (auto& attribute : m_attributes) {
-        attribute = 0;
-    }
 }
 
 /*----------------------------------------------------------------------------*/

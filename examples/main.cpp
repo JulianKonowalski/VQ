@@ -87,10 +87,6 @@ int main(void) {
     auto& resource_manager =
         vq::core::resource::ResourceManager::get_instance();
 
-    resource_manager.load_resource<vq::graphics::geometry::Geometry>(
-        "test_geometry");
-    resource_manager.load_resource<vq::graphics::geometry::Geometry>(
-        "skybox_geometry");
     resource_manager.load_resource<vq::graphics::shader::Shader>(
         "test_shader",
         std::vector<vq::graphics::shader::Shader::ShaderSourceFile>({
@@ -116,94 +112,12 @@ int main(void) {
         s_base_resource_path + "textures/skybox/front.jpg",
         s_base_resource_path + "textures/skybox/back.jpg");
 
-    auto test_geometry_handle =
-        resource_manager.get_resource<vq::graphics::geometry::Geometry>(
-            "test_geometry");
-    auto skybox_geometry_handle =
-        resource_manager.get_resource<vq::graphics::geometry::Geometry>(
-            "skybox_geometry");
     auto test_shader_handle =
         resource_manager.get_resource<vq::graphics::shader::Shader>(
             "test_shader");
-    auto skybox_shader_handle =
-        resource_manager.get_resource<vq::graphics::shader::Shader>(
-            "skybox_shader");
-    auto test_texture_handle =
-        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
-            "test_texture");
-    auto skybox_texture_handle =
-        resource_manager.get_resource<vq::graphics::texture::TextureCubeMap>(
-            "skybox_texture");
-
-    test_geometry_handle.get()
-        .set_attribute<vq::graphics::geometry::Geometry::Attribute::POSITION>(
-            {-0.5, -0.5, 0.0, //
-             0.5, -0.5, 0.0,  //
-             0.0, 0.5, 0.0});
-    test_geometry_handle.get()
-        .set_attribute<vq::graphics::geometry::Geometry::Attribute::NORMAL>(
-            {0.0, 0.0, 1.0, //
-             0.0, 0.0, 1.0, //
-             0.0, 0.0, 1.0});
-    test_geometry_handle.get()
-        .set_attribute<
-            vq::graphics::geometry::Geometry::Attribute::TEXTURE_COORDINATE>(
-            {0.0, 0.0, //
-             1.0, 0.0, //
-             0.5, 1.0});
-    test_geometry_handle.get().set_indices({0, 1, 2});
-
-    skybox_geometry_handle.get()
-        .set_attribute<vq::graphics::geometry::Geometry::Attribute::POSITION>(
-            {-1.0f, 1.0f,  -1.0f, //
-             -1.0f, -1.0f, -1.0f, //
-             1.0f,  -1.0f, -1.0f, //
-             1.0f,  -1.0f, -1.0f, //
-             1.0f,  1.0f,  -1.0f, //
-             -1.0f, 1.0f,  -1.0f, //
-
-             -1.0f, -1.0f, 1.0f,  //
-             -1.0f, -1.0f, -1.0f, //
-             -1.0f, 1.0f,  -1.0f, //
-             -1.0f, 1.0f,  -1.0f, //
-             -1.0f, 1.0f,  1.0f,  //
-             -1.0f, -1.0f, 1.0f,  //
-
-             1.0f,  -1.0f, -1.0f, //
-             1.0f,  -1.0f, 1.0f,  //
-             1.0f,  1.0f,  1.0f,  //
-             1.0f,  1.0f,  1.0f,  //
-             1.0f,  1.0f,  -1.0f, //
-             1.0f,  -1.0f, -1.0f, //
-
-             -1.0f, -1.0f, 1.0f, //
-             -1.0f, 1.0f,  1.0f, //
-             1.0f,  1.0f,  1.0f, //
-             1.0f,  1.0f,  1.0f, //
-             1.0f,  -1.0f, 1.0f, //
-             -1.0f, -1.0f, 1.0f, //
-
-             -1.0f, 1.0f,  -1.0f, //
-             1.0f,  1.0f,  -1.0f, //
-             1.0f,  1.0f,  1.0f,  //
-             1.0f,  1.0f,  1.0f,  //
-             -1.0f, 1.0f,  1.0f,  //
-             -1.0f, 1.0f,  -1.0f, //
-
-             -1.0f, -1.0f, -1.0f, //
-             -1.0f, -1.0f, 1.0f,  //
-             1.0f,  -1.0f, -1.0f, //
-             1.0f,  -1.0f, -1.0f, //
-             -1.0f, -1.0f, 1.0f,  //
-             1.0f,  -1.0f, 1.0f});
 
     auto model_matrix_uniform =
         test_shader_handle.get().get_uniform<glm::mat4>("u_model_matrix");
-    auto view_matrix_uniform =
-        skybox_shader_handle.get().get_uniform<glm::mat4>("u_view_matrix");
-    auto projection_matrix_uniform =
-        skybox_shader_handle.get().get_uniform<glm::mat4>(
-            "u_projection_matrix");
 
     vq::graphics::transform::RotateTransform rotate_transform;
     vq::graphics::transform::TranslateTransform translate_transform;
@@ -216,25 +130,18 @@ int main(void) {
     translate_transform.translate_on_axis(
         10.0f, vq::graphics::transform::ITransform::s_world_front);
 
+    // vq::graphics::geometry::BoxGeometry box_geometry(1.0f);
+
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glDepthFunc(GL_LEQUAL);
+
     while (!window.should_close()) {
         window.update();
 
         glClearColor(0.0, 0.0, 0.0, 1.0);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-        skybox_shader_handle.get().bind();
-        view_matrix_uniform.set_value(
-            glm::mat4(glm::mat3(view_transform.get_transform_matrix())));
-        projection_matrix_uniform.set_value(
-            projection_transform.get_transform_matrix());
-
-        skybox_texture_handle.get().bind();
-        skybox_geometry_handle.get().bind();
-
-        glDrawArrays(GL_TRIANGLES, 0, 36);
-
-        rotate_transform.rotate_euler_degrees(
-            glm::vec3(0.005f, 0.005f, 0.005f));
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         test_shader_handle.get().bind();
         model_matrix_uniform.set_value(
@@ -243,11 +150,9 @@ int main(void) {
             translate_transform.get_transform_matrix() *
             rotate_transform.get_transform_matrix());
 
-        glActiveTexture(GL_TEXTURE0);
-        test_texture_handle.get().bind();
-        test_geometry_handle.get().bind();
-
-        glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
+        // box_geometry.bind();
+        // glDrawElements(GL_TRIANGLES, box_geometry.get_indices_size(),
+        //                GL_UNSIGNED_INT, nullptr);
 
         vq::graphics::geometry::Geometry::unbind_all();
         vq::graphics::texture::Texture2D::unbind_all();

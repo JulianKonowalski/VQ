@@ -69,13 +69,13 @@ void Renderer::render(scene_graph::Scene& scene, camera::ICamera& camera) {
     auto traverse = [&](const auto self, scene_graph::INode* p_node,
                         glm::mat4 transform) -> void {
         if (auto* p_casted = dynamic_cast<scene_graph::GeometryNode*>(p_node)) {
-            const auto& material = p_casted->get_material();
-            const auto& geometry = p_casted->get_geometry();
-            geometry.bind();
-            material.bind();
-            model_matrix_uniform.set_value(transform);
-            glDrawElements(GL_TRIANGLES, geometry.get_indices_size(),
-                           GL_UNSIGNED_INT, nullptr);
+            // const auto& material = p_casted->get_material();
+            // const auto& geometry = p_casted->get_geometry();
+            // geometry.bind();
+            // material.bind();
+            // model_matrix_uniform.set_value(transform);
+            // glDrawElements(GL_TRIANGLES, geometry.get_indices_size(),
+            //                GL_UNSIGNED_INT, nullptr);
         } else if (auto* p_casted =
                        dynamic_cast<scene_graph::WorldTransformNode*>(p_node)) {
             transform *= p_casted->get_transform_matrix();
