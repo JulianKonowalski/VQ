@@ -8,9 +8,7 @@ namespace vq::graphics::geometry {
 
 /*----------------------------------------------------------------------------*/
 
-Geometry::Geometry()
-    : m_attribute_sizes({0}), m_indices_size(0), m_attributes({0}),
-      m_vertex_array(0), m_index_array(0) {
+Geometry::Geometry() {
     glCreateVertexArrays(1, &m_vertex_array);
     if (!m_vertex_array)
         throw std::runtime_error("Failed to create a Vertex Array");
@@ -64,12 +62,19 @@ Geometry::Geometry()
 
 /*----------------------------------------------------------------------------*/
 
-Geometry::~Geometry() {
-    this->unbind();
-
-    glDeleteVertexArrays(1, &m_vertex_array);
-    glDeleteBuffers(1, &m_index_array);
-    glDeleteBuffers(m_attributes.size(), m_attributes.data());
+Geometry::Geometry(const std::vector<float>& vertices,
+                   const std::vector<unsigned int>& indices,
+                   const std::vector<float>& normals,
+                   const std::vector<float>& tangents,
+                   const std::vector<float>& bitangents,
+                   const std::vector<float>& texture_coordinates)
+    : Geometry() {
+    this->set_attribute<Attribute::POSITION>(vertices);
+    this->set_attribute<Attribute::NORMAL>(normals);
+    this->set_attribute<Attribute::TANGENT>(tangents);
+    this->set_attribute<Attribute::BITANGENT>(bitangents);
+    this->set_attribute<Attribute::TEXTURE_COORDINATE>(texture_coordinates);
+    this->set_indices(indices);
 }
 
 /*----------------------------------------------------------------------------*/
@@ -78,16 +83,62 @@ Geometry::Geometry(Geometry&& other) { *this = std::move(other); }
 
 /*----------------------------------------------------------------------------*/
 
+Geometry::Geometry(const Geometry& other) : Geometry() { *this = other; }
+
+/*----------------------------------------------------------------------------*/
+
 Geometry& Geometry::operator=(Geometry&& other) {
-    for (int i = 0; i < m_attributes.size(); ++i) {
-        m_attributes[i]       = other.m_attributes[i];
-        other.m_attributes[i] = 0;
-    }
+    this->unbind();
+
+    glDeleteVertexArrays(1, &m_vertex_array);
+    glDeleteBuffers(1, &m_index_array);
+    glDeleteBuffers(m_attributes.size(), m_attributes.data());
+
     m_vertex_array       = other.m_vertex_array;
     m_index_array        = other.m_index_array;
     other.m_vertex_array = 0;
     other.m_index_array  = 0;
+
+    for (int i = 0; i < static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT); ++i) {
+        m_attributes[i]       = other.m_attributes[i];
+        m_attribute_sizes[i]  = other.m_attribute_sizes[i];
+        other.m_attributes[i] = 0;
+    }
+
     return *this;
+}
+
+/*----------------------------------------------------------------------------*/
+
+Geometry& Geometry::operator=(const Geometry& other) {
+    for (int i = 0; i < static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT); ++i) {
+        glBindBuffer(GL_COPY_READ_BUFFER, other.m_attributes[i]);
+        glBindBuffer(GL_COPY_WRITE_BUFFER, m_attributes[i]);
+        glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0,
+                            other.m_attribute_sizes[i] * sizeof(float));
+        m_attribute_sizes[i] = other.m_attribute_sizes[i];
+    }
+
+    glBindBuffer(GL_COPY_READ_BUFFER, other.m_index_array);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, m_index_array);
+    glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0,
+                        other.m_indices_size * sizeof(unsigned int));
+    m_indices_size = other.m_indices_size;
+
+    glBindBuffer(GL_COPY_READ_BUFFER, GL_NONE);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, GL_NONE);
+
+    return *this;
+}
+
+/*----------------------------------------------------------------------------*/
+
+Geometry::~Geometry() {
+    this->unbind();
+
+    glDeleteVertexArrays(1, &m_vertex_array);
+    glDeleteBuffers(1, &m_index_array);
+    glDeleteBuffers(m_attributes.size(), m_attributes.data());
 }
 
 /*----------------------------------------------------------------------------*/
@@ -127,7 +178,7 @@ void Geometry::get_indices(std::vector<unsigned int>& data) const {
     this->bind();
     glGetBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, index_buffer_size,
                        data.data());
-    this->unbind();
+    Geometry::unbind_all();
 }
 
 /*----------------------------------------------------------------------------*/
@@ -136,7 +187,7 @@ void Geometry::set_indices(const std::vector<unsigned int>& data) {
     this->bind();
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.size() * sizeof(unsigned int),
                  data.data(), GL_STATIC_DRAW);
-    this->unbind();
+    Geometry::unbind_all();
     m_indices_size = data.size();
 }
 
@@ -154,7 +205,7 @@ void Geometry::download_attribute_data(std::vector<float>& data,
                  m_attributes[static_cast<uint8_t>(attribute)]);
     glGetBufferSubData(GL_ARRAY_BUFFER, 0, attribute_buffer_size, data.data());
     glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
-    this->unbind();
+    Geometry::unbind_all();
 }
 
 /*----------------------------------------------------------------------------*/
@@ -167,7 +218,7 @@ void Geometry::upload_attribute_data(const std::vector<float>& data,
     glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(float), data.data(),
                  GL_STATIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, GL_NONE);
-    this->unbind();
+    Geometry::unbind_all();
 }
 
 /*----------------------------------------------------------------------------*/

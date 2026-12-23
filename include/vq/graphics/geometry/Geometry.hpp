@@ -20,10 +20,18 @@ class Geometry {
     };
 
     Geometry();
-    ~Geometry();
-
+    Geometry(const std::vector<float>& vertices,
+             const std::vector<unsigned int>& indices,
+             const std::vector<float>& normals             = {},
+             const std::vector<float>& tangents            = {},
+             const std::vector<float>& bitangents          = {},
+             const std::vector<float>& texture_coordinates = {});
     Geometry(Geometry&& other);
+    Geometry(const Geometry& other);
     Geometry& operator=(Geometry&& other);
+    Geometry& operator=(const Geometry& other);
+
+    ~Geometry();
 
     static void unbind_all();
 
@@ -51,12 +59,12 @@ class Geometry {
                                Attribute attribute);
 
     std::array<size_t, static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT)>
-        m_attribute_sizes;
-    size_t m_indices_size;
+        m_attribute_sizes{0};
+    size_t m_indices_size = 0;
     std::array<unsigned int, static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT)>
-        m_attributes;
-    unsigned int m_vertex_array;
-    unsigned int m_index_array;
+        m_attributes{0};
+    unsigned int m_vertex_array = 0;
+    unsigned int m_index_array  = 0;
 };
 
 /*----------------------------------------------------------------------------*/
