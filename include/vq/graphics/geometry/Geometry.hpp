@@ -40,10 +40,8 @@ class Geometry {
 
     template <Attribute AttributeType>
     inline size_t get_attribute_size() const;
-
     template <Attribute AttributeType>
     inline void get_attribute(std::vector<float>& data) const;
-
     template <Attribute AttributeType>
     inline void set_attribute(const std::vector<float>& data);
 
@@ -54,7 +52,6 @@ class Geometry {
   private:
     void download_attribute_data(std::vector<float>& data,
                                  Attribute attribute) const;
-
     void upload_attribute_data(const std::vector<float>& data,
                                Attribute attribute);
 

@@ -1,6 +1,7 @@
 #include <glad/glad.h>
 #include <vq/core/resource/ResourceManager.hpp>
 #include <vq/graphics/geometry/Geometry.hpp>
+#include <vq/graphics/geometry/PlaneGeometry.hpp>
 #include <vq/graphics/shader/Shader.hpp>
 #include <vq/graphics/texture/Texture2D.hpp>
 #include <vq/graphics/texture/TextureCubeMap.hpp>
@@ -130,7 +131,7 @@ int main(void) {
     translate_transform.translate_on_axis(
         10.0f, vq::graphics::transform::ITransform::s_world_front);
 
-    // vq::graphics::geometry::BoxGeometry box_geometry(1.0f);
+    vq::graphics::geometry::PlaneGeometry geometry(2.0f, 2.0f, 1, 1);
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
@@ -150,9 +151,9 @@ int main(void) {
             translate_transform.get_transform_matrix() *
             rotate_transform.get_transform_matrix());
 
-        // box_geometry.bind();
-        // glDrawElements(GL_TRIANGLES, box_geometry.get_indices_size(),
-        //                GL_UNSIGNED_INT, nullptr);
+        geometry.bind();
+        glDrawElements(GL_TRIANGLES, geometry.get_indices_size(),
+                       GL_UNSIGNED_INT, nullptr);
 
         vq::graphics::geometry::Geometry::unbind_all();
         vq::graphics::texture::Texture2D::unbind_all();
