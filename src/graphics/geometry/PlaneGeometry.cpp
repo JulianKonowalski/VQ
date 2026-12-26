@@ -71,4 +71,25 @@ PlaneGeometry::PlaneGeometry(const float width, const float height,
 
 /*----------------------------------------------------------------------------*/
 
+PlaneGeometry::PlaneGeometry(PlaneGeometry&& other)
+    : Geometry(std::move(other)) {}
+
+/*----------------------------------------------------------------------------*/
+
+PlaneGeometry::PlaneGeometry(const PlaneGeometry& other) : Geometry(other) {}
+
+/*----------------------------------------------------------------------------*/
+
+PlaneGeometry& PlaneGeometry::operator=(PlaneGeometry&& other) {
+    Geometry::operator=(std::move(other));
+}
+
+/*----------------------------------------------------------------------------*/
+
+PlaneGeometry& PlaneGeometry::operator=(const PlaneGeometry& other) {
+    Geometry::operator=(other);
+}
+
+/*----------------------------------------------------------------------------*/
+
 } // namespace vq::graphics::geometry

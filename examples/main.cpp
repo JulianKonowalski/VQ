@@ -132,7 +132,7 @@ int main(void) {
         10.0f, vq::graphics::transform::ITransform::s_world_front);
 
     vq::graphics::geometry::Geometry geometry(
-        vq::graphics::geometry::PlaneGeometry(2.0f, 2.0f, 1, 1));
+        vq::graphics::geometry::PlaneGeometry::create(2.0f, 2.0f, 1, 1));
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
