@@ -96,8 +96,10 @@ Geometry& Geometry::operator=(Geometry&& other) {
 
     m_vertex_array       = other.m_vertex_array;
     m_index_array        = other.m_index_array;
+    m_indices_size       = other.m_indices_size;
     other.m_vertex_array = 0;
     other.m_index_array  = 0;
+    other.m_indices_size = 0;
 
     for (int i = 0; i < static_cast<uint8_t>(Attribute::ATTRIBUTE_COUNT); ++i) {
         m_attributes[i]       = other.m_attributes[i];
